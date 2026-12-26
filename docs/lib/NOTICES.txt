@@ -1,0 +1,30 @@
+oncoredact.io
+PDF.js (pdfjs-dist 5.4.624, Mozilla and contributors), Apache License 2.0.
+The original compressed character maps are packed as a JSON lookup table.
+See pdf/LICENSE and licence files within pdf/cmaps, standard_fonts, iccs and wasm.
+Tesseract.js 6.0.1 + tesseract.js-core 6.0.0, Apache License 2.0. See ocr/.
+Tesseract English, Bengali and Hindi LSTM language data from @tesseract.js-data
+1.0.0 (best_int). Data source https://github.com/naptha/tessdata
+Tesseract upstream https://github.com/tesseract-ocr/tessdata_fast
+Language data package courtesy of Balearica, MIT. Licence terms below.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+The detection rules are adapted from OncoRedact 2.2. See data/SOURCES.txt
+for reference vocabularies and data/LICENSE-medicines.txt for medicine terms.

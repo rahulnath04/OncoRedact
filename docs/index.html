@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#09695c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>oncoredact.io</title>
+<link rel="icon" href="assets/brand.svg"><link rel="stylesheet" href="styles.css">
+<script defer src="lib/ocr/tesseract.min.js"></script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header><div class="container bar"><div class="logo"><img src="assets/brand.svg" alt=""><span>oncoredact.io</span></div>
+<div class="nav"><span class="local"><i data-icon="lock"></i>On-device processing</span><button class="quiet" id="help"><i data-icon="help"></i>How it works</button></div></div></header>
+<main>
+<section id="home" class="container home">
+<div class="intro"><span class="eyebrow">Medical document review</span>
+<h1>De-identify a medical PDF</h1>
+<p>Find identifying details, review each change and save the result as Markdown.</p></div>
+<div class="home-grid">
+<div class="card select-card">
+<div class="drop" id="drop">
+<img class="doc-icon" src="assets/file.svg" alt="">
+<h2>Drop a PDF here</h2>
+<p class="muted">One PDF · Up to 30 MB and 75 pages</p>
+<input type="file" id="file" accept="application/pdf,.pdf" hidden>
+<button class="primary" id="choose" disabled>Choose PDF</button>
+<button class="text-button" id="sample" disabled><i data-icon="sample"></i>Try a sample report</button>
+</div>
+<details id="settings"><summary><i data-icon="sliders"></i>Processing settings<i data-icon="down"></i></summary>
+<div class="config">
+<label>Text extraction<select id="mode"><option value="auto">Automatic with OCR</option><option value="text">Text layer only</option><option value="all">OCR every page</option></select></label>
+<label>OCR language<select id="lang"><option value="eng">English</option><option value="eng+ben">English + Bengali</option><option value="eng+hin">English + Hindi</option><option value="eng+ben+hin">English + both</option></select></label>
+<label>Date order<select id="order"><option value="DMY">Day first (DD/MM)</option><option value="MDY">Month first (MM/DD)</option></select></label>
+<label>Month and year<select id="keepMonth"><option value="month">Keep month precision</option><option value="day">Show shifted day</option></select></label>
+</div>
+<p class="small">Use OCR for mixed scans. Language packs load on demand. Detection is strongest on English forms. Month-only dates use day 1 for calculation.</p>
+</details>
+<div id="error" role="alert" hidden></div>
+<noscript>Enable JavaScript in a recent browser to use this app.</noscript>
+<p class="small" id="wait-js">Starting the app. If this persists, try the latest Chrome, Safari, Edge or Firefox.</p>
+</div>
+<div class="card example">
+<div class="spread"><h2>Example report</h2><div class="segmented"><button id="before" aria-pressed="false">Original</button><button id="after" aria-pressed="true">Redacted</button></div></div>
+<div class="sheet" aria-live="polite">
+<div class="record"><i data-icon="report"></i><div><b>Oncology consultation</b><small>Sample record</small></div></div>
+<dl id="example-data"></dl>
+</div>
+<p class="small caption"><i data-icon="calendar"></i><span>Dates shift by the same number of days across the report. Clock times and standalone years stay unchanged.</span></p>
+</div>
+</div>
+<div class="note"><i data-icon="shield"></i><p><strong>Your PDF stays in this browser.</strong> Use a trusted device and an approved workflow. Check every page for missed details before sharing. Automated suggestions cannot certify HIPAA compliance.</p></div>
+</section>
+<section id="loading" class="card busy" hidden><span class="spinner"></span><h2 id="progress-text" role="status">Preparing document</h2><progress id="progress" max="100" value="0"></progress><p>Processing on your device. Keep this tab open.</p><button id="cancel">Cancel</button></section>
+<section id="desk" class="container desk" hidden>
+<div class="spread workhead"><div><div class="eyebrow" id="doc-label">Document review</div><h1 id="count" tabindex="-1"></h1></div><button id="clear"><i data-icon="close"></i>Clear document</button></div>
+<div class="spread toolbar"><div class="pager"><button id="prev" aria-label="Previous page"><i data-icon="left"></i></button><strong id="page-no"></strong><button id="next" aria-label="Next page"><i data-icon="right"></i></button></div><span id="method"></span><label class="checkbox desklink"><input type="checkbox" id="sync" checked>Link scrolling</label></div>
+<div id="alert" role="status" hidden></div>
+<div class="segmented phoneTabs"><button id="showSource" aria-pressed="true">Extracted text</button><button id="showOutput" aria-pressed="false">Edited text</button></div>
+<div class="compare" id="compare">
+<article class="card"><div class="spread panel-title"><b>Extracted text</b><span>Select missed details</span></div><pre tabindex="0" id="source"></pre></article>
+<article class="card"><div class="spread panel-title"><b>Edited text</b><span>Tap a change to inspect</span></div><pre tabindex="0" id="output"></pre></article>
+</div>
+<div class="card editor">
+<div class="edit-grid">
+<label>Selected text<textarea id="selected" rows="1" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Select or type exact text"></textarea></label>
+<label>Category<select id="type"></select></label>
+<button id="apply" class="primary">Apply to all</button><button id="restore">Restore all</button><button id="undo"><i data-icon="undo"></i>Undo</button>
+</div>
+<label id="fix" hidden>Corrected source date, if needed<input id="correct" type="text" placeholder="DD/MM/YYYY" spellcheck="false" autocomplete="off"></label>
+<p class="small">Edits apply to every matching occurrence and reset review for all pages. Restore only verified false positives.</p>
+<p hidden role="status" id="action-message"></p>
+</div>
+<div class="card release spread"><div><b id="review-count" role="status"></b><p class="small" id="summary"></p></div><button class="primary" id="approve"><i data-icon="check"></i>Mark reviewed</button></div>
+<div class="card export" id="export" hidden>
+<h2>Save reviewed Markdown</h2>
+<label>Text format<select id="format"><option value="plain">Continuous text with literal tags</option><option value="layout">Layout with encoded line spacing</option></select></label>
+<label class="checkbox"><input type="checkbox" id="confirm">I checked every page against the original for missed identifiers and clinical errors.</label>
+<button id="download" class="primary" disabled><i data-icon="download"></i>Download Markdown (.md)</button>
+<p class="small">The download contains reviewed text only. The original PDF is unchanged and still contains identifying information.</p>
+</div>
+</section>
+</main>
+<footer><div class="container spread"><span>oncoredact.io</span><div><button class="quiet" id="privacy">Privacy &amp; limits</button><button class="quiet" id="credits">Sources</button></div></div></footer>
+<dialog id="info" aria-labelledby="info-title"><div class="spread"><h2 id="info-title">How it works</h2><button class="quiet" id="dismiss" aria-label="Close dialog"><i data-icon="close"></i></button></div><div id="info-body"></div></dialog>
+</body></html>
